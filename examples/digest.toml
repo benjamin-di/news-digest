@@ -1,0 +1,36 @@
+person = "example-reader"
+timezone = "UTC"
+targets = "targets.yaml"
+journal = "state/journal.sqlite"
+
+[newsclip]
+# Use the exact authenticated user URL from your Newsclip service.
+url = "https://newsclip.example.com/users/example-reader/"
+token_file = "secrets/newsclip-token"
+
+[llm]
+backends = ["openai-responses"]
+max_calls_per_run = 20
+request_timeout_seconds = 120
+max_output_tokens = 16000
+
+# Ordered service fallback; each model and credential is explicitly configured.
+[[llm.endpoints]]
+base_url = "https://api.openai.com/v1/"
+model = "your-structured-output-model"
+api_key_file = "secrets/model-key"  # pragma: allowlist secret
+
+[delivery]
+kind = "file"
+directory = "output"
+
+# To deliver SMTP, set kind="smtp" and supply this section instead:
+# [delivery.smtp]
+# host = "smtp.example.com"
+# port = 587
+# tls = "starttls"  # or "implicit" with your server's TLS port
+# username = "example-reader"
+# password_file = "secrets/smtp-password"  # pragma: allowlist secret
+# sender = "digest@example.com"
+# recipients = ["reader@example.com"]
+# timeout_seconds = 30

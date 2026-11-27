@@ -1,0 +1,41 @@
+# Portfolio news — {{ footer.label }} {{ date_str }}
+
+{{ footer.n_selected }} {{ 'story' if footer.n_selected == 1 else 'stories' }} across {{ groups|length }} {{ 'company' if groups|length == 1 else 'companies' }} ({{ footer.n_articles }} {{ 'article' if footer.n_articles == 1 else 'articles' }}) · {{ footer.n_summarised }} fully summarised · {{ footer.n_source_limited }} source-limited{% if footer.n_repeats %} · {{ footer.n_repeats }} {{ 'repeat' if footer.n_repeats == 1 else 'repeats' }} suppressed{% endif %}. {{ footer.n_new }} new {{ 'candidate' if footer.n_new == 1 else 'candidates' }} reviewed across {{ footer.n_issuers }} tracked {{ 'name' if footer.n_issuers == 1 else 'names' }}.
+
+{% for g in groups %}
+## {{ g.issuer }}{% if g.wiki_slug %} ([[{{ g.wiki_slug }}]]){% endif %}
+
+{% for a in g.articles %}
+### {{ a.candidate.headline }}{% if a.novelty == 'update' %} *(update)*{% endif %}{% if a.disposition == 'unretrieved' %} *(unretrieved)*{% endif %}
+
+{{ a.candidate.provider|upper }}{% if a.candidate.published %} · {{ a.candidate.published.strftime('%Y-%m-%d %H:%M UTC') }}{% endif %} · [link]({{ a.candidate.url }}){% for s in a.siblings %} · [{{ s.provider|upper }}]({{ s.url }}){% endfor %}
+
+{% set fs = a|first_seen_label(footer.prev_fire_ts) %}
+{% if fs %}
+*{{ fs }}*
+
+{% endif %}
+{% if a.bullets %}
+{% for b in a.bullets %}
+- {{ b }}
+{% endfor %}
+{% if a.relevance %}
+*Why it matters:* {{ a.relevance }}
+{% endif %}
+{% elif a.candidate.snippet %}
+*Publisher snippet:* {{ a.candidate.snippet|publisher_snippet }}
+{% endif %}
+{% endfor %}
+{% endfor %}
+
+---
+{{ footer.n_issuers }} issuers swept · {{ footer.n_candidates }} candidates · {{ footer.n_new }} new · {{ footer.n_material }} material · {{ footer.n_selected }} stories ({{ footer.n_articles }} articles) · {{ footer.n_summarised }} summarised · {{ footer.n_source_limited }} source-limited · {{ footer.n_repeats }} repeats suppressed · {{ footer.n_deferred }} deferred · {{ footer.n_filtered }} filtered · synth={{ footer.synth_provider }} · run={{ footer.run_id }}
+{% if footer.source_issues %}
+Provider search issues: {% for s in footer.source_issues %}{{ s.provider }}={{ s.state }}{% if s.reason %} ({{ s.reason }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+{% endif %}
+{% if footer.session_issues %}
+Provider session health: {% for s in footer.session_issues %}{{ s.provider }}={{ s.state }}{% if s.reason %} ({{ s.reason }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+{% endif %}
+{% if footer.skiplist %}
+Source-limited (session unavailable): {{ footer.skiplist|join(', ') }}
+{% endif %}

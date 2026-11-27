@@ -1,0 +1,10 @@
+.git
+.venv
+.pytest_cache
+.ruff_cache
+private
+config
+state
+output
+scratch
+dist

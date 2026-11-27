@@ -1,0 +1,13 @@
+services:
+  digest:
+    build: .
+    user: "${DIGEST_UID:-1000}:${DIGEST_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    volumes:
+      - ./config:/config:ro
+      - ./state:/state
+      - ./output:/output
+    command: [doctor, --config, /config/digest.toml]

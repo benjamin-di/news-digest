@@ -1,0 +1,69 @@
+{# email.html.j2 — responsive dark-mode/Outlook HTML shell, one entry per story, grouped by company #}
+{% set font = 'font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;' %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
+<style>
+@media(max-width:480px){.content{padding:20px 14px!important}.pill{font-size:11px!important;padding:1px 6px!important}}
+@media(prefers-color-scheme:dark){body,.surface{background:#202124!important;color:#e8eaed!important}.muted{color:#adb4bd!important}.secondary{color:#cfd4dc!important}.rule{border-color:#3c4043!important}.pill{background:#292b2e!important;border-color:#3c4043!important;color:#e8eaed!important}.highlights{background:#292b2e!important;border-color:#3c4043!important}.badge-update{background:#3c3018!important;border-color:#8a6d1f!important;color:#fdd663!important}.badge-limited{background:#3c2324!important;border-color:#7c3638!important;color:#f28b82!important}a{color:#8ab4f8!important}}
+</style><title>Portfolio news — {{ footer.label }} {{ date_str }}</title></head>
+<body class="surface" style="margin:0;background:#fff;{{ font }}font-size:14px;line-height:1.5;color:#20252a;">
+<!--[if mso]><table role="presentation" width="640" align="center"><tr><td><![endif]-->
+<table role="presentation" width="100%" align="center" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:640px;border-collapse:collapse;margin:0 auto;"><tr><td class="surface content" style="padding:24px 20px;{{ font }}font-size:14px;line-height:1.5;color:#20252a;">
+
+<p class="muted" style="margin:0 0 12px 0;color:#62676f;font-size:13px;line-height:20px;">
+<em>{{ footer.label }} digest for {{ date_str }} — {{ footer.n_selected }} {{ 'story' if footer.n_selected == 1 else 'stories' }} across {{ groups|length }} {{ 'company' if groups|length == 1 else 'companies' }} ({{ footer.n_articles }} {{ 'article' if footer.n_articles == 1 else 'articles' }}) · {{ footer.n_summarised }} fully summarised · {{ footer.n_source_limited }} source-limited{% if footer.n_repeats %} · {{ footer.n_repeats }} {{ 'repeat' if footer.n_repeats == 1 else 'repeats' }} suppressed{% endif %}. {{ footer.n_new }} new {{ 'candidate' if footer.n_new == 1 else 'candidates' }} reviewed across {{ footer.n_issuers }} tracked {{ 'name' if footer.n_issuers == 1 else 'names' }}.</em>
+</p>
+
+{% if highlights %}
+<div class="highlights" style="margin:0 0 14px 0;padding:10px 12px;background:#f8fafc;border:1px solid #dce1e5;border-radius:6px;">
+  <div style="font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#62676f;margin:0 0 6px 0;" class="muted">Key developments</div>
+  <ul style="margin:0 0 0 16px;padding:0;">
+  {% for h in highlights %}
+    <li style="margin:0 0 4px 0;font-size:13px;line-height:1.45;"><a href="#{{ h.anchor_id }}" style="color:#1a73e8;text-decoration:none;font-weight:600;">{{ h.issuer }}</a>{% if h.is_update %} <span class="badge-update" style="display:inline-block;background:#fef7e0;color:#946200;font-size:10px;font-weight:600;border:1px solid #d9b662;border-radius:3px;padding:0 4px;vertical-align:middle;">update</span>{% endif %}: {{ h.gist }}</li>
+  {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if groups %}
+<p class="muted" style="margin:0 0 18px 0;font-size:12px;line-height:22px;color:#62676f;">
+{% for g in groups %}<a href="#{{ g.anchor_id }}" class="pill" style="display:inline-block;background:#f4f6f8;border:1px solid #dce1e5;border-radius:12px;padding:1px 8px;margin:0 4px 4px 0;color:#20252a;text-decoration:none;white-space:nowrap;">{{ g.issuer }} ({{ g.articles|length }})</a>{% if not loop.last %} {% endif %}{% endfor %}
+</p>
+{% endif %}
+
+{% for g in groups %}
+<h2 id="{{ g.anchor_id }}" class="rule" style="margin:20px 0 8px 0;font-size:16px;line-height:22px;font-weight:600;border-bottom:1px solid #dce1e5;padding-bottom:4px;">{{ g.issuer }} <span class="muted" style="color:#62676f;font-weight:normal;font-size:13px;">— {{ g.articles|length }} {{ 'story' if g.articles|length == 1 else 'stories' }}</span></h2>
+{% for a in g.articles %}
+<div style="margin:0 0 14px 6px;">
+  <b>{{ a.candidate.headline }}</b>
+  {% if a.novelty == 'update' %} <span class="badge-update" style="display:inline-block;background:#fef7e0;color:#946200;font-size:11px;font-weight:600;border:1px solid #d9b662;border-radius:3px;padding:0 5px;vertical-align:middle;">update</span>{% endif %}
+  {% if a.disposition == 'unretrieved' %} <span class="badge-limited" style="display:inline-block;background:#fce8e6;color:#a83232;font-size:11px;font-weight:600;border:1px solid #e6a8a5;border-radius:3px;padding:0 5px;vertical-align:middle;">[unretrieved]</span>{% endif %}
+  <br>
+  <span class="muted" style="color:#62676f;font-size:13px;">{{ a.candidate.provider|upper }}{% if a.candidate.published %} · {{ a.candidate.published|local_time(timezone_name) }}{% endif %} · <a href="{{ a.candidate.url }}" style="color:#1a73e8;text-decoration:none;">read ↗</a>{% if a.siblings %} · also: {% for s in a.siblings %}<a href="{{ s.url }}" style="color:#1a73e8;text-decoration:none;">{{ s.provider|upper }} ↗</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</span>
+  {% set fs = a|first_seen_label(footer.prev_fire_ts) %}
+  {% if fs %}
+  <br><span class="muted" style="color:#62676f;font-size:12px;">{{ fs }}</span>
+  {% endif %}
+  {% if a.bullets %}
+  <ul style="margin:6px 0 4px 18px;padding:0;">
+  {% for b in a.bullets %}
+    <li style="margin-bottom:3px;">{{ b }}</li>
+  {% endfor %}
+  </ul>
+  {% if a.relevance %}<div class="secondary" style="color:#444;margin-left:2px;"><em>Why it matters:</em> {{ a.relevance }}</div>{% endif %}
+  {% elif a.candidate.snippet %}
+  <div class="secondary" style="color:#555;margin-top:4px;"><em>Publisher snippet:</em> {{ a.candidate.snippet|publisher_snippet }}</div>
+  {% endif %}
+</div>
+{% endfor %}
+{% endfor %}
+
+<p class="muted rule" style="color:#62676f;font-size:12px;line-height:18px;border-top:1px solid #dce1e5;padding-top:12px;margin:22px 0 0 0;">
+{{ footer.n_issuers }} issuers swept · {{ footer.n_candidates }} candidates · {{ footer.n_new }} new · {{ footer.n_material }} material · {{ footer.n_selected }} stories ({{ footer.n_articles }} articles) · {{ footer.n_summarised }} summarised · {{ footer.n_source_limited }} source-limited · {{ footer.n_repeats }} repeats suppressed{% if footer.n_deferred %} · <b>{{ footer.n_deferred }} deferred to next fire</b>{% endif %} · {{ footer.n_filtered }} filtered<br>
+{% if coverage_note %}
+Coverage note: {{ coverage_note }}<br>
+{% endif %}
+synth={{ footer.synth_provider }} · run={{ footer.run_id }}
+</p>
+<!-- FOOTER_LINKS -->
+</td></tr></table><!--[if mso]></td></tr></table><![endif]--></body></html>

@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "now": "2026-11-01T12:00:00+00:00",
+  "timezone": "UTC",
+  "label": "AM",
+  "targets": [
+    {
+      "issuer": "Example Corp",
+      "queries": [
+        "Example Corp"
+      ],
+      "wiki_slug": "example-corp"
+    }
+  ],
+  "sessions": {
+    "ft": {
+      "status": "missing",
+      "health": null,
+      "consecutive_renewal_failures": null,
+      "last_renewal_error": null
+    },
+    "wsj": {
+      "status": "verified",
+      "health": null,
+      "consecutive_renewal_failures": null,
+      "last_renewal_error": null
+    },
+    "bloomberg": {
+      "status": "verified",
+      "health": null,
+      "consecutive_renewal_failures": null,
+      "last_renewal_error": null
+    },
+    "economist": {
+      "status": "verified",
+      "health": null,
+      "consecutive_renewal_failures": null,
+      "last_renewal_error": null
+    }
+  },
+  "searches": {
+    "Example Corp": {
+      "results": [
+        {
+          "provider": "reuters",
+          "url": "https://example.com/new",
+          "headline": "new",
+          "snippet": "Synthetic publisher context",
+          "published": null
+        },
+        {
+          "provider": "reuters",
+          "url": "https://example.com/sibling",
+          "headline": "sibling",
+          "snippet": "Synthetic publisher context",
+          "published": null
+        },
+        {
+          "provider": "reuters",
+          "url": "https://example.com/repeat",
+          "headline": "repeat",
+          "snippet": "Synthetic publisher context",
+          "published": null
+        },
+        {
+          "provider": "reuters",
+          "url": "https://example.com/update",
+          "headline": "update",
+          "snippet": "Synthetic publisher context",
+          "published": null
+        },
+        {
+          "provider": "reuters",
+          "url": "https://example.com/routine",
+          "headline": "routine",
+          "snippet": "Synthetic publisher context",
+          "published": null
+        },
+        {
+          "provider": "reuters",
+          "url": "https://example.com/stale",
+          "headline": "stale",
+          "snippet": "Synthetic publisher context",
+          "published": null
+        },
+        {
+          "provider": "ft",
+          "url": "https://example.com/defer",
+          "headline": "defer",
+          "snippet": "Synthetic publisher context",
+          "published": null
+        }
+      ],
+      "sources": [
+        {
+          "provider": "reuters",
+          "state": "ok",
+          "reason": null
+        }
+      ]
+    }
+  },
+  "articles": {
+    "https://example.com/new": {
+      "body_markdown": "Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. ",
+      "word_count": 40,
+      "published": "2026-11-01T12:00:00+00:00"
+    },
+    "https://example.com/update": {
+      "body_markdown": "Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. ",
+      "word_count": 40,
+      "published": "2026-11-01T12:00:00+00:00"
+    },
+    "https://example.com/stale": {
+      "body_markdown": "Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. Synthetic verified body. ",
+      "word_count": 40,
+      "published": "2026-10-24T12:00:00+00:00"
+    }
+  },
+  "model_outputs": {
+    "0768a92d489d2e7609886411f0ae0b8e11a4eeaa8c717e82d2a7705f914fb849": {
+      "output": {
+        "items": [
+          {
+            "input_id": 7,
+            "score": 4,
+            "reason": "synthetic reason",
+            "story_key": "defer",
+            "novelty": "new"
+          },
+          {
+            "input_id": 6,
+            "score": 4,
+            "reason": "synthetic reason",
+            "story_key": "stale",
+            "novelty": "new"
+          },
+          {
+            "input_id": 5,
+            "score": 1,
+            "reason": "synthetic reason",
+            "story_key": "routine",
+            "novelty": "new"
+          },
+          {
+            "input_id": 4,
+            "score": 4,
+            "reason": "synthetic reason",
+            "story_key": "update",
+            "novelty": "update"
+          },
+          {
+            "input_id": 3,
+            "score": 4,
+            "reason": "synthetic reason",
+            "story_key": "repeat",
+            "novelty": "repeat"
+          },
+          {
+            "input_id": 2,
+            "score": 4,
+            "reason": "synthetic reason",
+            "story_key": "new",
+            "novelty": "new"
+          },
+          {
+            "input_id": 1,
+            "score": 4,
+            "reason": "synthetic reason",
+            "story_key": "new",
+            "novelty": "new"
+          }
+        ]
+      },
+      "provider": "fixture"
+    },
+    "133134d7a5de1acc20d254a2542d39be459892ff5cc08857101362317b19226c": {
+      "output": {
+        "summaries": [
+          {
+            "input_id": 2,
+            "bullets": [
+              "A concrete synthetic development."
+            ],
+            "relevance": "Material to the issuer.",
+            "gist": "Synthetic story so far: update"
+          },
+          {
+            "input_id": 1,
+            "bullets": [
+              "A concrete synthetic development."
+            ],
+            "relevance": "Material to the issuer.",
+            "gist": "Synthetic story so far: new"
+          }
+        ]
+      },
+      "provider": "fixture"
+    }
+  },
+  "history": [
+    {
+      "filename": "2026-10-31T120000Z-AM.md",
+      "document": "---\nemitted_urls:\n- https://example.com/old\nfiltered_urls: []\nstories:\n- emitted_at: '2026-10-31T12:00:00+00:00'\n  gist: Prior repeat\n  headline: Prior synthetic story\n  issuer: Example Corp\n  key: repeat\n  published: null\n  urls:\n  - https://example.com/old-repeat\n- emitted_at: '2026-10-31T12:00:00+00:00'\n  gist: Prior update\n  headline: Prior synthetic story\n  issuer: Example Corp\n  key: update\n  published: null\n  urls:\n  - https://example.com/old-update\nts: '2026-10-31T12:00:00+00:00'\n---\n\nPrior synthetic archive"
+    }
+  ]
+}

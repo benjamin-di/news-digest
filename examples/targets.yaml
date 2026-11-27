@@ -1,0 +1,3 @@
+targets:
+  - issuer: Example Corp
+    queries: [Example Corp, Example Products]

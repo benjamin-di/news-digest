@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+.artifacts/
+config/
+state/
+output/
+scratch/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
