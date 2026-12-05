@@ -445,3 +445,57 @@ def test_export_protects_other_persons_imported_originals(journal, tmp_path):
     with pytest.raises(ValueError, match="separate"):
         journal.export("second", "slot", source)
     assert original.read_bytes() == before
+
+
+async def test_custom_html_renderer_metadata_and_send_digest_hook(journal, tmp_path):
+    source = tmp_path / "seed_history"
+    history(source, archive)
+    with journal.writer("reader"):
+        journal.import_markdown("reader", source)
+    received: list[tuple[object, str]] = []
+
+    class DigestSink:
+        async def send(self, *, subject, html, markdown, delivery_key):
+            raise AssertionError("send() should not be called when send_digest() is defined")
+
+        async def send_digest(self, digest, *, delivery_key):
+            received.append((digest, delivery_key))
+            return "digest-msg-1"
+
+    def custom_renderer(groups, footer, date_str, *, timezone_name="UTC"):
+        return (
+            f"<section data-tz='{timezone_name}' data-issuers='{len(groups)}'>{date_str}</section>"
+        )
+
+    class UnavailableArticles(Articles):
+        async def session_status(self, provider):
+            from news_digest.schemas import SessionHealthSummary
+
+            if provider == "ft":
+                return SessionHealthSummary(provider="ft", status="expired", health="stale")
+            return await super().session_status(provider)
+
+    result = await run_once(
+        targets=Targets(),
+        articles=UnavailableArticles(),
+        model=Model(),
+        sink=DigestSink(),
+        journal=journal,
+        person="reader",
+        slot_key="slot-custom",
+        label="AM",
+        now=NOW,
+        run_id="custom-run",
+        timezone_name="America/New_York",
+        html_renderer=custom_renderer,
+    )
+    assert result is not None
+    assert result.state == "sent"
+    assert result.digest.metadata["mail_id"] == "digest-msg-1"
+    assert result.digest.html.startswith("<section data-tz='America/New_York'")
+    assert "FT session unavailable" in result.digest.metadata["coverage_note"]
+    assert len(received) == 1
+    digest_arg, key_arg = received[0]
+    assert digest_arg.html == result.digest.html
+    assert digest_arg.metadata["coverage_note"] == result.digest.metadata["coverage_note"]
+    assert key_arg == result.delivery_key

@@ -2,6 +2,19 @@
 
 All notable changes are recorded here. This project follows Semantic Versioning.
 
+## [0.3.0] - 2026-11-30
+
+### Added
+
+- Optional `html_renderer` callback (`HtmlRenderer` protocol) on `prepare()`, `runner.run_once()`, and `sqlite_runner.run_once()` for custom consumer HTML rendering without altering standalone defaults.
+- Optional `send_digest(digest, *, delivery_key)` dispatch hook in `runner.run_once()` and `sqlite_runner.run_once()` so sinks can read structured `PreparedDigest.metadata` directly while remaining backward-compatible with `DeliverySink.send()`.
+- Structured `coverage_note` in `PreparedDigest.metadata` when source or session issues are present, plus public filter aliases (`first_seen_label`, `format_local_time`, `publisher_snippet`) on `news_digest.render`.
+
+### Upgrade
+
+- Action required: none
+- Rollback: compatible with `0.2.0`
+
 ## [0.2.0] - 2026-11-27
 
 ### Changed

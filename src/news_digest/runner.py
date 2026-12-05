@@ -15,7 +15,14 @@ import frontmatter
 from . import archive
 from .config import PipelineOptions
 from .engine import prepare
-from .ports import ArchiveExporter, ArticleSource, DeliverySink, ModelClient, TargetSource
+from .ports import (
+    ArchiveExporter,
+    ArticleSource,
+    DeliverySink,
+    HtmlRenderer,
+    ModelClient,
+    TargetSource,
+)
 
 _COMPONENT = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
 
@@ -86,6 +93,7 @@ async def run_once(
     timezone_name: str = "UTC",
     options: PipelineOptions = PipelineOptions(),
     exporter: ArchiveExporter | None = None,
+    html_renderer: HtmlRenderer | None = None,
 ) -> Path | None:
     """Prepare under lock, persist intent, submit once, then export.
 
@@ -109,6 +117,7 @@ async def run_once(
             label=label,
             timezone_name=timezone_name,
             options=options,
+            html_renderer=html_renderer,
         )
         if digest is None:
             return None
@@ -127,12 +136,19 @@ async def run_once(
             metadata["delivery"] = "attempting"
         archive.write(store.directory, filename, metadata, digest.markdown)
         if digest.subject:
-            message_id = await sink.send(
-                subject=digest.subject,
-                html=digest.html,
-                markdown=digest.markdown,
-                delivery_key=metadata["delivery_key"],
-            )
+            send_digest = getattr(sink, "send_digest", None)
+            if callable(send_digest):
+                message_id = await send_digest(
+                    digest,
+                    delivery_key=metadata["delivery_key"],
+                )
+            else:
+                message_id = await sink.send(
+                    subject=digest.subject,
+                    html=digest.html,
+                    markdown=digest.markdown,
+                    delivery_key=metadata["delivery_key"],
+                )
             metadata.update(delivery="sent", mail_id=message_id)
             archive.write(store.directory, filename, metadata, digest.markdown)
         if exporter is not None:

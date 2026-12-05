@@ -259,6 +259,11 @@ def _publisher_snippet(value: object) -> str:
     return f"{text[: _SNIPPET_MAX_CHARS - 1].rstrip()}…"
 
 
+first_seen_label = _first_seen_label
+format_local_time = _format_local_time
+publisher_snippet = _publisher_snippet
+
+
 def _make_env(autoescape: bool) -> Environment:
     env = Environment(
         loader=FileSystemLoader(str(_TEMPLATE_DIR)),

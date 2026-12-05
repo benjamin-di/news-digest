@@ -25,7 +25,7 @@ from .config import (
     SESSION_PROVIDERS,
     PipelineOptions,
 )
-from .ports import ArticleError, ArticleSource, ModelClient, Target
+from .ports import ArticleError, ArticleSource, HtmlRenderer, ModelClient, Target
 from .schemas import Candidate, Cluster, Retrieved, SessionHealthSummary, SourceState
 
 logger = logging.getLogger("news_digest.engine")
@@ -358,6 +358,7 @@ async def prepare(
     label: str,
     timezone_name: str = "UTC",
     options: PipelineOptions = PipelineOptions(),
+    html_renderer: HtmlRenderer | None = None,
 ) -> PreparedDigest | None:
     """Prepare against a snapshot of history without writing state or sending.
 
@@ -500,8 +501,10 @@ async def prepare(
         prev_fire_ts=prev_fire_ts,
     )
     subject = render.subject(label, date_str, groups)
-    html_body = render.email_html(groups, footer, date_str, timezone_name=timezone_name)
+    renderer = html_renderer or render.email_html
+    html_body = renderer(groups, footer, date_str, timezone_name=timezone_name)
     md_body = render.archive_md(groups, footer, date_str)
+    coverage_note = render.coverage_summary(footer)
 
     metadata = {
         "ts": now.isoformat(),
@@ -543,6 +546,8 @@ async def prepare(
         # the registry the next fires judge repeats against
         "stories": registry.to_frontmatter(emitted, now),
     }
+    if coverage_note:
+        metadata["coverage_note"] = coverage_note
     if deferred_failed_urls:
         metadata["deferred_failed_urls"] = deferred_failed_urls
     return PreparedDigest(subject if groups else None, html_body, md_body, metadata)

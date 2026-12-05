@@ -4,11 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol, TypeVar
+from typing import TYPE_CHECKING, Protocol, TypeVar
 
 from pydantic import BaseModel
 
 from .schemas import SessionHealthSummary, SourceState
+
+if TYPE_CHECKING:
+    from .render import Footer, IssuerGroup
 
 M = TypeVar("M", bound=BaseModel)
 
@@ -80,6 +83,19 @@ class ModelClient(Protocol):
         timeout_seconds: int,
         tools: str,
     ) -> ModelResult: ...
+
+
+class HtmlRenderer(Protocol):
+    """Optional custom HTML renderer matching `news_digest.render.email_html`."""
+
+    def __call__(
+        self,
+        groups: list[IssuerGroup],
+        footer: Footer,
+        date_str: str,
+        *,
+        timezone_name: str = "UTC",
+    ) -> str: ...
 
 
 class DeliverySink(Protocol):

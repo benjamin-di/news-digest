@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from .config import PipelineOptions
 from .engine import prepare
 from .journal import Journal, Run
-from .ports import ArticleSource, DeliverySink, ModelClient, TargetSource
+from .ports import ArticleSource, DeliverySink, HtmlRenderer, ModelClient, TargetSource
 from .runner import _COMPONENT, SlotAlreadyAttempted
 
 
@@ -24,6 +24,7 @@ async def run_once(
     run_id: str,
     timezone_name: str = "UTC",
     options: PipelineOptions = PipelineOptions(),
+    html_renderer: HtmlRenderer | None = None,
 ) -> Run | None:
     """Resume only unattempted prepared payloads; never regenerate or replay uncertainty.
 
@@ -54,6 +55,7 @@ async def run_once(
                     run_id=run_id,
                     timezone_name=timezone_name,
                     options=options,
+                    html_renderer=html_renderer,
                 )
             if digest is None:
                 return None
@@ -63,12 +65,19 @@ async def run_once(
         if current.digest.subject:
             journal.transition(person, slot_key, "attempting")
             try:
-                message_id = await sink.send(
-                    subject=current.digest.subject,
-                    html=current.digest.html,
-                    markdown=current.digest.markdown,
-                    delivery_key=current.delivery_key,
-                )
+                send_digest = getattr(sink, "send_digest", None)
+                if callable(send_digest):
+                    message_id = await send_digest(
+                        current.digest,
+                        delivery_key=current.delivery_key,
+                    )
+                else:
+                    message_id = await sink.send(
+                        subject=current.digest.subject,
+                        html=current.digest.html,
+                        markdown=current.digest.markdown,
+                        delivery_key=current.delivery_key,
+                    )
             except BaseException:
                 # If this write also fails, durable attempting still blocks replay.
                 journal.transition(person, slot_key, "unknown")
